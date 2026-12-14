@@ -29,6 +29,10 @@ inputs:
     description: validate locally only; do not push or open a PR
     required: false
     default: "0"
+  sync-token:
+    description: PAT with repo scope on Altairpaca (needed to push the registry fork)
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -43,6 +47,6 @@ runs:
         ENTRY_NPM: ${{ inputs.entry-npm }}
         TAG_VERSION: ${{ inputs.tag-version }}
         DRY_RUN: ${{ inputs.dry-run }}
-        GITHUB_TOKEN: ${{ github.token }}
+        GITHUB_TOKEN: ${{ inputs.sync-token }}
       run: |
         node "$GITHUB_ACTION_PATH/../scripts/sync.mjs"

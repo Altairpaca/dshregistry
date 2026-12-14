@@ -11,7 +11,7 @@ The registry is a data repo: the source of truth is `data/plugins.json`, and eve
 3. Clones `Altairpaca/awesome-dsh-plugins`, upserts exactly one entry by `repo`, then runs the registry's own `node scripts/validate.mjs` and `node scripts/render.mjs`.
 4. Pushes a branch and opens (or updates) one PR against `dshworks/awesome-dsh-plugins`. Nothing is merged automatically — a human maintainer reviews, by the registry's design.
 
-The action uses `github.token` of the calling repo, which has `contents: write` and `pull-requests: write` permissions there, plus access to the `Altairpaca/awesome-dsh-plugins` fork. Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** on the fork, or PR creation will be blocked.
+The action needs a `sync-token` input: a classic PAT with `repo` scope owned by Altairpaca, stored in each plugin repo as the `REGISTRY_SYNC_TOKEN` secret. The calling repos own `github.token` cannot push to a different repos fork. Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** on the fork, or PR creation will be blocked.
 
 ## Use it from a plugin repo
 
@@ -24,6 +24,7 @@ The action uses `github.token` of the calling repo, which has `contents: write` 
     entry-tags: agents,models
     entry-npm: <optional-npm-name>
     tag-version: ${{ github.ref_name }}
+    sync-token: ${{ secrets.REGISTRY_SYNC_TOKEN }}
 ```
 
 `dry-run: "1"` runs validate/render locally and skips push/PR — useful for testing workflow changes without touching the registry.
