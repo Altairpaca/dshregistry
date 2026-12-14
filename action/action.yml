@@ -1,0 +1,48 @@
+name: Sync DSH plugin registry entry
+description: Upsert an Altairpaca plugin in dshworks/awesome-dsh-plugins and open a PR, after npm publish.
+inputs:
+  plugin-repo:
+    description: owner/name of the plugin repo
+    required: true
+  entry-name:
+    description: unique display name in the registry
+    required: true
+  entry-description:
+    description: one honest sentence, author's own words
+    required: true
+  entry-tags:
+    description: 1-2 registry tags, comma separated (e.g. agents,models)
+    required: true
+  entry-category:
+    description: bundle | plugin | skill | theme | tool
+    required: false
+    default: plugin
+  entry-npm:
+    description: published npm package name, if any
+    required: false
+    default: ""
+  tag-version:
+    description: release tag version (vX.Y.Z) to record as verifiedAgainst
+    required: false
+    default: ""
+  dry-run:
+    description: validate locally only; do not push or open a PR
+    required: false
+    default: "0"
+runs:
+  using: composite
+  steps:
+    - name: Run registry sync
+      shell: bash
+      env:
+        PLUGIN_REPO: ${{ inputs.plugin-repo }}
+        ENTRY_NAME: ${{ inputs.entry-name }}
+        ENTRY_DESCRIPTION: ${{ inputs.entry-description }}
+        ENTRY_TAGS: ${{ inputs.entry-tags }}
+        ENTRY_CATEGORY: ${{ inputs.entry-category }}
+        ENTRY_NPM: ${{ inputs.entry-npm }}
+        TAG_VERSION: ${{ inputs.tag-version }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        node "$GITHUB_ACTION_PATH/../scripts/sync.mjs"
